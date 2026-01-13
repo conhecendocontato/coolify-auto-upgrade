@@ -2,6 +2,38 @@
 
 All notable changes to the Coolify Auto-Upgrade project will be documented in this file.
 
+## [1.2.0] - 2026-01-13
+
+### Public Release
+- **GitHub Public Repository**: Project now open-source and publicly available
+- **MIT License**: Added LICENSE file for open-source distribution
+- **Documentation Hub**: Comprehensive docs/ directory with ARCHITECTURE, OPERATIONS, and TROUBLESHOOTING guides
+
+### GitHub Ecosystem
+- **Issue Templates**: Bug report and feature request templates
+- **PR Template**: Structured pull request template with checklist
+- **Security Policy**: [.github/SECURITY.md](.github/SECURITY.md) for vulnerability reporting
+- **Contributing Guide**: [CONTRIBUTING.md](CONTRIBUTING.md) with development guidelines
+- **Code of Conduct**: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) for community standards
+- **CI/CD Workflows**: GitHub Actions for ShellCheck and ShellSpec tests
+- **Funding.yml**: GitHub Sponsors integration
+
+### New Files
+- **.env.example**: Comprehensive environment configuration template
+- **.gitignore**: Proper ignore patterns for test artifacts and OS files
+- **README.md**: Updated with CI badges and governance links
+
+### Repository Configuration
+- **Default Branch**: Renamed from `master` to `main` (2025 best practice)
+- **Repository Topics**: automation, bash, coolify, devops, docker, etc.
+- **Branch Protection**: Requires 1 approving review on main branch
+- **Visibility**: Changed from private to public
+
+### Documentation Updates
+- All docs updated with repository links and references
+- Quick diagnostics and troubleshooting sections enhanced
+- Added references to GitHub Issues, Discussions, and Security Advisories
+
 ## [1.1.0] - 2026-01-13
 
 ### Critical Safety Fixes (Production Readiness)

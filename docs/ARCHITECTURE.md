@@ -2,6 +2,14 @@
 
 This document describes the architecture, components, and design decisions of the Coolify Auto-Upgrade system.
 
+## Project Information
+
+- **Repository**: https://github.com/conhecendocontato/coolify-auto-upgrade
+- **License**: MIT License
+- **Status**: Production-ready, actively maintained
+- **Default Branch**: `main`
+- **CI/CD**: GitHub Actions (ShellCheck + ShellSpec)
+
 ## Overview
 
 The Coolify Auto-Upgrade system is a modular bash-based automation tool that safely upgrades Coolify installations with automatic rollback capabilities. It follows these core principles:
@@ -372,14 +380,20 @@ Each backup contains:
 
 ## Testing Strategy
 
-### Unit Tests
+### Test Framework
 
-Each library has corresponding `*_spec.sh` test file:
-- `tests/common_spec.sh`
-- `tests/backup_spec.sh`
-- `tests/docker_spec.sh`
-- `tests/health_spec.sh`
-- `tests/validation_spec.sh`
+**ShellSpec** (v0.28.1+) is used for BDD-style testing:
+- `tests/common_spec.sh` - Core utilities testing
+- `tests/backup_spec.sh` - Backup and rollback testing
+- `tests/docker_spec.sh` - Docker operations testing
+- `tests/health_spec.sh` - Health check testing
+- `tests/validation_spec.sh` - Input validation testing
+
+### CI/CD Integration
+
+GitHub Actions workflows run on every push and PR:
+- **ShellCheck**: Static analysis for shell script vulnerabilities
+- **ShellSpec**: Automated test execution with coverage reporting
 
 ### Test Categories
 
@@ -393,6 +407,22 @@ Each library has corresponding `*_spec.sh` test file:
 - Environment variables set before sourcing libraries
 - Temporary files used for all file operations
 - Mock functions for external dependencies (Docker, curl)
+
+### Running Tests
+
+```bash
+# Install ShellSpec
+curl -fsSL https://git.io/shellspec | sh -s 0.28.1
+
+# Run all tests
+shellspec
+
+# Run with coverage
+shellspec --coverage
+
+# Run specific test file
+shellspec tests/common_spec.sh
+```
 
 ## Performance Considerations
 

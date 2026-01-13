@@ -2,6 +2,10 @@
 
 This guide provides operational procedures for running and maintaining the Coolify Auto-Upgrade system in production.
 
+**Project**: https://github.com/conhecendocontato/coolify-auto-upgrade
+**License**: MIT
+**Version**: 1.1.0+
+
 ## Table of Contents
 
 - [Installation](#installation)
@@ -364,6 +368,9 @@ nano /opt/coolify-auto-upgrade/configs/upgrade.conf
 # 5. Update script
 cd /opt/coolify-auto-upgrade
 git pull origin main
+
+# 6. Check for CI/CD status
+# Visit: https://github.com/conhecendocontato/coolify-auto-upgrade/actions
 ```
 
 ## Incident Response

@@ -6,7 +6,9 @@
 [![GitHub release](https://img.shields.io/github/v/release/conhecendocontato/coolify-auto-upgrade)](https://github.com/conhecendocontato/coolify-auto-upgrade/releases)
 [![GitHub issues](https://img.shields.io/github/issues/conhecendocontato/coolify-auto-upgrade)](https://github.com/conhecendocontato/coolify-auto-upgrade/issues)
 
-Automated upgrade system for Coolify with health checks, automatic rollback, and zero-downtime deployments.
+> **Production-ready automated upgrade system for Coolify** with health checks, automatic rollback, and zero-downtime deployments.
+
+**Repository**: https://github.com/conhecendocontato/coolify-auto-upgrade | **License**: MIT | **Version**: 1.1.0+
 
 ## Features
 
@@ -74,7 +76,20 @@ $EDITOR configs/upgrade.conf
 
 ## Configuration
 
-All configuration via `configs/upgrade.conf`:
+### Using .env File (Recommended)
+
+Copy `.env.example` to `.env` and customize:
+
+```bash
+cp .env.example .env
+nano .env
+```
+
+The `.env` file provides a comprehensive template with all available options and documentation.
+
+### Configuration File
+
+Alternatively, use `configs/upgrade.conf`:
 
 ```bash
 # Health check settings

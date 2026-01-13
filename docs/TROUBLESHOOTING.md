@@ -2,6 +2,11 @@
 
 This guide helps diagnose and resolve common issues with the Coolify Auto-Upgrade system.
 
+**Project**: https://github.com/conhecendocontato/coolify-auto-upgrade
+**Documentation**: https://github.com/conhecendocontato/coolify-auto-upgrade/tree/main/docs
+**Issues**: https://github.com/conhecendocontato/coolify-auto-upgrade/issues
+**Discussions**: https://github.com/conhecendocontato/coolify-auto-upgrade/discussions
+
 ## Quick Diagnostics
 
 ```bash
@@ -602,7 +607,9 @@ iotop
 
 ### Reporting Issues
 
-When reporting issues, include:
+**GitHub Issues**: https://github.com/conhecendocontato/coolify-auto-upgrade/issues
+
+When reporting issues, please use the bug report template and include:
 
 1. Error message (full text)
 2. Diagnostic bundle (see above)
@@ -615,6 +622,10 @@ When reporting issues, include:
    bash --version
    cat /etc/os-release
    ```
+
+**Security Issues**: Please report security vulnerabilities privately via https://github.com/conhecendocontato/coolify-auto-upgrade/security/advisories
+
+**Questions**: Use GitHub Discussions for questions: https://github.com/conhecendocontato/coolify-auto-upgrade/discussions
 
 ## Advanced Troubleshooting
 
