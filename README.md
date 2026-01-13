@@ -1,7 +1,10 @@
 # Coolify Auto-Upgrade
 
+[![CI](https://github.com/conhecendocontato/coolify-auto-upgrade/workflows/ShellCheck/badge.svg)](https://github.com/conhecendocontato/coolify-auto-upgrade/actions/workflows/shellcheck.yml)
+[![Tests](https://github.com/conhecendocontato/coolify-auto-upgrade/workflows/Tests/badge.svg)](https://github.com/conhecendocontato/coolify-auto-upgrade/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![ShellCheck](https://img.shields.io/badge/ShellCheck-passed-brightgreen)](https://www.shellcheck.net/)
+[![GitHub release](https://img.shields.io/github/v/release/conhecendocontato/coolify-auto-upgrade)](https://github.com/conhecendocontato/coolify-auto-upgrade/releases)
+[![GitHub issues](https://img.shields.io/github/issues/conhecendocontato/coolify-auto-upgrade)](https://github.com/conhecendocontato/coolify-auto-upgrade/issues)
 
 Automated upgrade system for Coolify with health checks, automatic rollback, and zero-downtime deployments.
 
@@ -310,6 +313,8 @@ get_backup_disk_usage
 
 ## Contributing
 
+We welcome contributions! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
+
 1. Fork the repository
 2. Create a feature branch
 3. Make your changes
@@ -317,6 +322,12 @@ get_backup_disk_usage
 5. Ensure all tests pass: `shellspec`
 6. Ensure ShellCheck passes: `shellcheck **/*.sh`
 7. Submit a pull request
+
+Please review our [Code of Conduct](CODE_OF_CONDUCT.md) before participating.
+
+## Security
+
+Please report security vulnerabilities responsibly following our [Security Policy](.github/SECURITY.md).
 
 ## License
 

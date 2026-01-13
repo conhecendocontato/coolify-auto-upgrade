@@ -1,0 +1,89 @@
+# ShellSpec test framework
+.shellspec-local
+.shellspec-*
+coverage/
+coverage.html
+
+# Test artifacts
+/tmp/test-*.log
+/tmp/test-*.conf
+/tmp/test-*.lock
+/tmp/test-backups/
+
+# Temporary files
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+.*.swp
+
+# OS files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+Desktop.ini
+
+# Editor files
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+.project
+.classpath
+.settings/
+*.iml
+*.code-workspace
+
+# Backup files (don't commit production backups)
+/data/coolify-backups/
+*.backup
+*.bak
+*.old
+
+# Log files (don't commit production logs)
+/var/log/*.log
+*.log
+
+# Runtime files
+*.pid
+*.lock
+*.sock
+
+# Environment files with sensitive data
+.env.local
+.env.production
+*.secret
+*.credentials
+
+# Compiled binaries
+*.exe
+*.dll
+*.so
+*.dylib
+*.a
+
+# Package files
+*.deb
+*.rpm
+*.tar.gz
+*.zip
+
+# Node modules (if using Node for any tooling)
+node_modules/
+
+# Python virtual environments
+venv/
+.venv/
+*.pyc
+
+# Documentation build artifacts
+docs/_build/
+docs/.doctrees/
+
+# CI/CD artifacts
+.github/workflows/*.artifact
