@@ -1,0 +1,121 @@
+# Coolify Auto-Upgrade Configuration Example
+# Copy this file to upgrade.conf and customize for your environment
+
+# =============================================================================
+# HEALTH CHECK SETTINGS
+# =============================================================================
+
+# Maximum time to wait for Coolify to become healthy (seconds)
+# Increase this on slower systems
+HEALTH_CHECK_TIMEOUT=300
+
+# Interval between health checks (seconds)
+# Lower values check more frequently but use more resources
+HEALTH_CHECK_INTERVAL=5
+
+# =============================================================================
+# BACKUP SETTINGS
+# =============================================================================
+
+# Number of days to keep backups before cleanup
+# Balance between retention and disk space
+BACKUP_RETENTION_DAYS=30
+
+# Base directory for backups (absolute path)
+# Ensure this directory has sufficient disk space
+BACKUP_BASE_DIR=/data/coolify-backups
+
+# =============================================================================
+# LOGGING SETTINGS
+# =============================================================================
+
+# Enable debug logging (1=enabled, 0=disabled)
+# Useful for troubleshooting but generates more log output
+DEBUG=0
+
+# Log file location (usually auto-configured)
+# LOG_FILE=/var/log/coolify-auto-upgrade.log
+
+# =============================================================================
+# UPGRADE BEHAVIOR
+# =============================================================================
+
+# Dry run mode - don't make actual changes (1=enabled, 0=disabled)
+# Can be overridden with --dry-run command line flag
+DRY_RUN=0
+
+# Force upgrade even if same version (1=enabled, 0=disabled)
+# Can be overridden with --force command line flag
+FORCE_UPGRADE=0
+
+# =============================================================================
+# NOTIFICATION SETTINGS
+# =============================================================================
+
+# Send Telegram notifications (1=enabled, 0=disabled)
+# Requires telegram-functions.sh to be configured with bot token
+TELEGRAM_NOTIFICATIONS=1
+
+# =============================================================================
+# DOCKER SETTINGS
+# =============================================================================
+
+# Docker registry for Coolify images
+# Primary: ghcr.io/coollabsio/coolify
+# Fallback: docker.io/coollabsio/coolify
+COOLIFY_IMAGE_REGISTRY=ghcr.io/coollabsio/coolify
+
+# Number of recent images to keep after cleanup
+# Keeps this many most recent images, removes older ones
+KEEP_RECENT_IMAGES=3
+
+# =============================================================================
+# CONTAINER CONFIGURATION (for custom deployments)
+# =============================================================================
+
+# Coolify container name (if using custom name)
+# COOLIFY_CONTAINER_NAME=coolify
+
+# Coolify web interface port (if using custom port)
+# COOLIFY_PORT=8080
+
+# Coolify installation directory (if using custom location)
+# COOLIFY_DIR=/data/coolify/source
+
+# Docker Compose file location (usually auto-detected)
+# COOLIFY_COMPOSE=/data/coolify/source/docker-compose.yml
+
+# Related container names (for multi-container setups)
+# COOLIFY_REDIS_CONTAINER=coolify-redis
+# COOLIFY_DB_CONTAINER=coolify-db
+# COOLIFY_REALTIME_CONTAINER=coolify-realtime
+# COOLIFY_SENTINEL_CONTAINER=coolify-sentinel
+
+# =============================================================================
+# ADVANCED OPTIONS
+# =============================================================================
+
+# Enable comprehensive health checks (1=enabled, 0=disabled)
+# Runs additional verification after upgrade
+COMPREHENSIVE_HEALTH_CHECK=1
+
+# Enable automatic cleanup after successful upgrade (1=enabled, 0=disabled)
+# Cleans up old images and backups per retention settings
+AUTO_CLEANUP=1
+
+# =============================================================================
+# UPGRADE SCHEDULE
+# =============================================================================
+# Add to crontab for automated upgrades:
+#
+# Weekly (Saturdays at 4 AM):
+#   0 4 * * 6 /opt/coolify-auto-upgrade/coolify-upgrade.sh
+#
+# Daily at 2 AM:
+#   0 2 * * * /opt/coolify-auto-upgrade/coolify-upgrade.sh
+#
+# Every 6 hours:
+#   0 */6 * * * /opt/coolify-auto-upgrade/coolify-upgrade.sh
+#
+# Example cron with logging:
+#   0 4 * * 6 /opt/coolify-auto-upgrade/coolify-upgrade.sh >> /var/log/coolify-auto-upgrade.log 2>&1
