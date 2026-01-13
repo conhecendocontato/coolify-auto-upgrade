@@ -4,6 +4,10 @@
 
 set -euo pipefail
 
+# Source common functions for logging and configuration
+# shellcheck source=/dev/null
+source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
+
 # =============================================================================
 # VERSION RETRIEVAL
 # =============================================================================
@@ -13,8 +17,10 @@ set -euo pipefail
 get_current_version() {
     log_debug "Getting current Coolify version"
 
+    local container_name
+    container_name="$(get_coolify_container_name)"
     local image_name
-    image_name=$(docker inspect coolify --format='{{.Config.Image}}' 2>/dev/null)
+    image_name=$(docker inspect "$container_name" --format='{{.Config.Image}}' 2>/dev/null)
 
     if [[ -z "$image_name" ]]; then
         log_error "Could not determine current image - is Coolify running?"

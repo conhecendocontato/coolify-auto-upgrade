@@ -64,7 +64,9 @@ wait_for_health() {
 
     # Provide diagnostic information
     log_error "Container state:"
-    docker inspect coolify --format='{{.State.Status}}' 2>/dev/null || log_error "  Could not inspect container"
+    local container_name
+    container_name="$(get_coolify_container_name)"
+    docker inspect "$container_name" --format='{{.State.Status}}' 2>/dev/null || log_error "  Could not inspect container"
 
     return 1
 }
@@ -79,23 +81,27 @@ wait_for_health() {
 verify_coolify_responding() {
     local max_attempts="${1:-10}"
     local attempt=1
+    local container_name
+    container_name="$(get_coolify_container_name)"
+    local coolify_port
+    coolify_port="$(get_coolify_port)"
 
     log_info "Verifying Coolify web interface is responding"
 
     while [[ $attempt -le $max_attempts ]]; do
         # Try to reach the web interface through the container
-        if docker exec coolify curl -s -o /dev/null -w "%{http_code}" \
+        if docker exec "$container_name" curl -s -o /dev/null -w "%{http_code}" \
             --max-time 10 \
-            "http://localhost:8080/api/v1/health" 2>/dev/null | grep -q "200\|302"; then
+            "http://localhost:${coolify_port}/api/v1/health" 2>/dev/null | grep -q "200\|302"; then
 
             log_info "Coolify web interface is responding"
             return 0
         fi
 
         # Alternative: Try the main endpoint
-        if docker exec coolify curl -s -o /dev/null -w "%{http_code}" \
+        if docker exec "$container_name" curl -s -o /dev/null -w "%{http_code}" \
             --max-time 10 \
-            "http://localhost:8080/" 2>/dev/null | grep -q "200\|302"; then
+            "http://localhost:${coolify_port}/" 2>/dev/null | grep -q "200\|302"; then
 
             log_info "Coolify main page is responding"
             return 0
@@ -115,11 +121,16 @@ verify_coolify_responding() {
 verify_api_accessible() {
     log_debug "Checking Coolify API accessibility"
 
+    local container_name
+    container_name="$(get_coolify_container_name)"
+    local coolify_port
+    coolify_port="$(get_coolify_port)"
+
     # Check if API endpoint responds
     local response_code
-    response_code=$(docker exec coolify curl -s -o /dev/null -w "%{http_code}" \
+    response_code=$(docker exec "$container_name" curl -s -o /dev/null -w "%{http_code}" \
         --max-time 10 \
-        "http://localhost:8080/api/v1/health" 2>/dev/null)
+        "http://localhost:${coolify_port}/api/v1/health" 2>/dev/null)
 
     if [[ "$response_code" == "200" ]]; then
         log_debug "API is accessible (HTTP $response_code)"
@@ -189,7 +200,16 @@ wait_for_ready() {
 check_all_services_running() {
     log_debug "Checking all Coolify services"
 
-    local required_containers=("coolify" "coolify-redis" "coolify-db" "coolify-realtime")
+    # Use configurable container name for main service
+    # Related services remain with standard naming but are configurable via environment
+    local container_name
+    container_name="$(get_coolify_container_name)"
+    local required_containers=(
+        "$container_name"
+        "${COOLIFY_REDIS_CONTAINER:-coolify-redis}"
+        "${COOLIFY_DB_CONTAINER:-coolify-db}"
+        "${COOLIFY_REALTIME_CONTAINER:-coolify-realtime}"
+    )
     local missing=()
 
     for container in "${required_containers[@]}"; do
@@ -213,13 +233,15 @@ check_all_services_running() {
 # Get comprehensive health report
 # Returns: JSON-formatted health status
 get_health_report() {
+    local container_name
+    container_name="$(get_coolify_container_name)"
     local report="{"
     report+='"timestamp": "'$(date -Iseconds)'",'
     report+='"hostname": "'$(hostname)'",'
 
     # Coolify container status
     local coolify_status
-    coolify_status=$(docker inspect coolify --format='{{.State.Status}}' 2>/dev/null || echo "unknown")
+    coolify_status=$(docker inspect "$container_name" --format='{{.State.Status}}' 2>/dev/null || echo "unknown")
     report+='"coolify_status": "'$coolify_status'",'
 
     # Health check status
@@ -252,12 +274,14 @@ get_health_report() {
 check_logs_for_errors() {
     local lines="${1:-100}"
     local error_count=0
+    local container_name
+    container_name="$(get_coolify_container_name)"
 
     log_debug "Checking last $lines log lines for errors"
 
     # Get recent logs and check for critical errors
     local errors
-    errors=$(docker logs --tail "$lines" coolify 2>&1 | grep -i "error\|fatal\|critical" || true)
+    errors=$(docker logs --tail "$lines" "$container_name" 2>&1 | grep -i "error\|fatal\|critical" || true)
 
     if [[ -n "$errors" ]]; then
         error_count=$(echo "$errors" | wc -l)
@@ -274,7 +298,9 @@ check_logs_for_errors() {
 # Args: lines (optional, default: 50)
 get_recent_logs() {
     local lines="${1:-50}"
-    docker logs --tail "$lines" coolify 2>&1
+    local container_name
+    container_name="$(get_coolify_container_name)"
+    docker logs --tail "$lines" "$container_name" 2>&1
 }
 
 # =============================================================================

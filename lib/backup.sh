@@ -78,13 +78,35 @@ create_backup() {
     fi
 
     # Backup SSH keys (critical for deployment functionality)
+    # Use find for safe file handling without dangerous wildcards
     local ssh_keys_dir="/data/coolify/ssh/keys"
     if [[ -d "$ssh_keys_dir" ]]; then
-        if mkdir -p "$backup_dir/ssh_keys" && \
-           cp -r "$ssh_keys_dir"/* "$backup_dir/ssh_keys/" 2>/dev/null; then
-            log_info "Backed up SSH keys"
+        if mkdir -p "$backup_dir/ssh_keys"; then
+            local backup_failed=0
+            # Backup regular files safely
+            find "$ssh_keys_dir" -maxdepth 1 -type f -print0 2>/dev/null | \
+                while IFS= read -r -d '' keyfile; do
+                    if ! cp "$keyfile" "$backup_dir/ssh_keys/"; then
+                        log_warn "Failed to backup SSH key: $keyfile"
+                        backup_failed=1
+                    fi
+                done
+            # Handle dotfiles explicitly
+            find "$ssh_keys_dir" -maxdepth 1 -name '.*' -type f -print0 2>/dev/null | \
+                while IFS= read -r -d '' dotfile; do
+                    if ! cp "$dotfile" "$backup_dir/ssh_keys/"; then
+                        log_warn "Failed to backup SSH dotfile: $dotfile"
+                        backup_failed=1
+                    fi
+                done
+
+            if [[ $backup_failed -eq 0 ]]; then
+                log_info "Backed up SSH keys"
+            else
+                log_warn "Some SSH keys failed to backup (non-critical)"
+            fi
         else
-            log_warn "Failed to backup SSH keys (non-critical)"
+            log_warn "Failed to create SSH keys backup directory"
         fi
     fi
 
@@ -194,8 +216,15 @@ rollback() {
         return 1
     }
 
+    # Get configurable container names for stop command
+    local container_name redis_container realtime_container sentinel_container
+    container_name="$(get_coolify_container_name)"
+    redis_container="${COOLIFY_REDIS_CONTAINER:-coolify-redis}"
+    realtime_container="${COOLIFY_REALTIME_CONTAINER:-coolify-realtime}"
+    sentinel_container="${COOLIFY_SENTINEL_CONTAINER:-coolify-sentinel}"
+
     docker-compose down --timeout 60 2>/dev/null || \
-        docker stop coolify coolify-redis coolify-realtime coolify-sentinel 2>/dev/null || true
+        docker stop "$container_name" "$redis_container" "$realtime_container" "$sentinel_container" 2>/dev/null || true
 
     # Restore docker-compose.yml from backup
     if [[ -f "$backup_dir/docker-compose.yml" ]]; then
@@ -239,7 +268,7 @@ rollback() {
 
     while [[ $waited -lt $max_wait ]]; do
         local health
-        health=$(docker inspect coolify --format='{{.State.Health.Status}}' 2>/dev/null || echo "unknown")
+        health=$(docker inspect "$container_name" --format='{{.State.Health.Status}}' 2>/dev/null || echo "unknown")
 
         if [[ "$health" == "healthy" ]]; then
             log_info "Rollback completed successfully - Coolify is healthy"
@@ -285,20 +314,47 @@ clean_old_backups() {
         return 0
     fi
 
-    # Count backups before cleanup
-    local backup_count_before
-    backup_count_before=$(find "$backup_base_dir" -maxdepth 1 -type d ! -name "$(basename "$backup_base_dir")" 2>/dev/null | wc -l)
+    # Safety: Validate backup_base_dir is absolute and not a symlink
+    if [[ "$backup_base_dir" != /* ]]; then
+        log_error "Backup base directory must be absolute path: $backup_base_dir"
+        return 1
+    fi
 
-    # Remove old backups
+    if [[ -L "$backup_base_dir" ]]; then
+        log_error "Backup base directory cannot be a symlink (security): $backup_base_dir"
+        return 1
+    fi
+
+    # Safe deletion: Use find with -print0 and explicit validation
+    # Do NOT use -exec rm -rf {} + due to symlink attack vulnerability
+    local deleted_count=0
     find "$backup_base_dir" -maxdepth 1 -type d -mtime +"$retention_days" \
         ! -name "$(basename "$backup_base_dir")" \
-        -exec rm -rf {} + 2>/dev/null || true
+        -print0 2>/dev/null | \
+    while IFS= read -r -d '' dir; do
+        # Validate each path before deletion (TOCTOU protection)
+        if [[ -L "$dir" ]]; then
+            log_warn "Skipping symlink during cleanup: $dir"
+            continue
+        fi
 
-    # Count backups after cleanup
-    local backup_count_after
-    backup_count_after=$(find "$backup_base_dir" -maxdepth 1 -type d ! -name "$(basename "$backup_base_dir")" 2>/dev/null | wc -l)
+        # Verify path is still within backup_base_dir (chroot protection)
+        local real_dir real_backup
+        real_dir="$(cd "$dir" 2>/dev/null && pwd)" || continue
+        real_backup="$(cd "$backup_base_dir" 2>/dev/null && pwd)" || continue
 
-    local deleted_count=$((backup_count_before - backup_count_after))
+        if [[ "$real_dir" != "$real_backup"/* ]]; then
+            log_error "Path traversal attempt detected: $dir -> $real_dir"
+            continue
+        fi
+
+        if rm -rf "$dir"; then
+            deleted_count=$((deleted_count + 1))
+            log_debug "Removed old backup: $dir"
+        else
+            log_warn "Failed to remove backup: $dir"
+        fi
+    done
 
     if [[ $deleted_count -gt 0 ]]; then
         log_info "Cleaned up $deleted_count old backup(s)"

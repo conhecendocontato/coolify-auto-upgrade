@@ -84,25 +84,21 @@ cleanup_old_images() {
         return 0
     fi
 
+    # Get registry with proper quoting to avoid word splitting
+    local registry
+    registry="$(get_coolify_image_registry)"
+
     # List all Coolify images sorted by date, keep only the most recent ones
-    local old_images
-    old_images=$(docker images $(get_coolify_image_registry) --format '{{.ID}} {{.Tag}}' | \
+    # Use xargs for safe handling of arbitrary file counts
+    docker images "$registry" --format '{{.ID}} {{.Tag}}' | \
         sort -k2 -V | \
         head -n -"$keep_count" | \
-        awk '{print $1}')
+        awk '{print $1}' | \
+        xargs -r docker rmi 2>/dev/null || {
+        log_warn "Some images could not be removed (may be in use)"
+    }
 
-    if [[ -n "$old_images" ]]; then
-        echo "$old_images" | while read -r image_id; do
-            if [[ -n "$image_id" ]]; then
-                log_debug "Removing old image: $image_id"
-                docker rmi "$image_id" 2>/dev/null || true
-            fi
-        done
-        log_info "Old image cleanup completed"
-    else
-        log_debug "No old images to clean up"
-    fi
-
+    log_info "Old image cleanup completed"
     return 0
 }
 
@@ -269,19 +265,25 @@ stop_coolify() {
 # Get the health status of the Coolify container
 # Returns: "healthy", "unhealthy", "starting", or "unknown"
 get_container_health() {
-    docker inspect coolify --format='{{.State.Health.Status}}' 2>/dev/null || echo "unknown"
+    local container_name
+    container_name="$(get_coolify_container_name)"
+    docker inspect "$container_name" --format='{{.State.Health.Status}}' 2>/dev/null || echo "unknown"
 }
 
 # Check if Coolify container is running
 # Returns: 0 if running, 1 if not running
 is_container_running() {
-    docker inspect coolify --format='{{.State.Running}}' 2>/dev/null | grep -q "true"
+    local container_name
+    container_name="$(get_coolify_container_name)"
+    docker inspect "$container_name" --format='{{.State.Running}}' 2>/dev/null | grep -q "true"
 }
 
 # Get Coolify container uptime in seconds
 get_container_uptime() {
+    local container_name
+    container_name="$(get_coolify_container_name)"
     local started_at
-    started_at=$(docker inspect coolify --format='{{.State.StartedAt}}' 2>/dev/null)
+    started_at=$(docker inspect "$container_name" --format='{{.State.StartedAt}}' 2>/dev/null)
 
     if [[ -z "$started_at" ]]; then
         echo "0"

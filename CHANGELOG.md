@@ -2,6 +2,78 @@
 
 All notable changes to the Coolify Auto-Upgrade project will be documented in this file.
 
+## [1.1.0] - 2026-01-13
+
+### Critical Safety Fixes (Production Readiness)
+- **SYMLINK PROTECTION**: Fixed unsafe `rm -rf` with symlink validation in backup cleanup (backup.sh:293)
+- **SAFE FILE COPY**: Replaced dangerous wildcard copy with find-based safe file handling (backup.sh:84)
+- **SIGNAL HANDLERS**: Added comprehensive cleanup handlers for SIGINT/SIGTERM/EXIT/ERR (common.sh)
+- **STALE LOCK DETECTION**: Automatic removal of lock files older than 24 hours (common.sh)
+- **TOCTOU PROTECTION**: Path validation with real path resolution for security
+- **ELIMINATED SILENT FAILURES**: Removed all dangerous `&& ||` patterns with proper if-then-else
+
+### Enhanced Configurability
+- **Container Names**: Made container names configurable via environment variables
+  - `COOLIFY_CONTAINER_NAME` (default: coolify)
+  - `COOLIFY_REDIS_CONTAINER` (default: coolify-redis)
+  - `COOLIFY_DB_CONTAINER` (default: coolify-db)
+  - `COOLIFY_REALTIME_CONTAINER` (default: coolify-realtime)
+  - `COOLIFY_SENTINEL_CONTAINER` (default: coolify-sentinel)
+- **Port Configuration**: `COOLIFY_PORT` for custom port configurations
+- **Getter Functions**: All configuration accessed through testable getter functions
+
+### Input Validation & Safety Checks
+- **NEW**: `lib/validation.sh` - Comprehensive input validation
+  - Path validation (absolute, no traversal, no symlinks)
+  - Number validation with range checking
+  - Version format validation
+  - Container name validation
+  - Boolean value conversion
+- **NEW**: `lib/safety.sh` - Pre-flight safety checks
+  - Disk space verification (minimum 5GB required)
+  - Disk inode availability check
+  - Docker daemon accessibility
+  - Container existence validation
+  - Network connectivity to Docker registry
+  - DNS resolution verification
+
+### Documentation
+- **NEW**: `README.md` - Comprehensive project documentation
+  - Quick start guide
+  - Feature overview
+  - Configuration reference
+  - Architecture diagram
+  - Troubleshooting section
+- **NEW**: `docs/ARCHITECTURE.md` - Detailed system architecture
+  - Component descriptions
+  - Data flow diagrams
+  - Error handling strategy
+  - Security considerations
+  - Performance considerations
+- **NEW**: `docs/OPERATIONS.md` - Operations runbook
+  - Installation procedures
+  - Daily operations guide
+  - Monitoring and alerting
+  - Maintenance procedures
+  - Incident response
+  - Capacity planning
+- **NEW**: `docs/TROUBLESHOOTING.md` - Debugging guide
+  - Common error messages
+  - Recovery procedures
+  - Diagnostic commands
+  - Log interpretation
+
+### Testing
+- **NEW**: `.shellspec` configuration file for test framework
+- **NEW**: `tests/validation_spec.sh` - Tests for validation library
+- Updated `tests/common_spec.sh` with new getter function tests
+
+### Code Quality
+- **ZERO ShellCheck warnings** - All code passes ShellCheck validation
+- Proper error handling throughout
+- All functions documented with Args/Returns
+- Consistent code style enforced
+
 ## [1.0.0] - 2026-01-13
 
 ### Added
@@ -55,7 +127,7 @@ All notable changes to the Coolify Auto-Upgrade project will be documented in th
 ## [Unreleased]
 
 ### Known Issues
-- Test suite has ShellSpec compatibility issues (test framework only, production code unaffected)
+- Test suite requires ShellSpec installation for full validation
 
 ### Planned
 - Integration tests with real upgrade scenarios

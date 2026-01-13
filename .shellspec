@@ -1,0 +1,38 @@
+# ShellSpec Configuration for Coolify Auto-Upgrade
+# https://github.com/shellspec/shellspec
+
+# Include library path for tests
+--require lib/common.sh
+
+# Test file pattern
+--pattern '*_spec.sh'
+
+# Module/Library search paths
+--path lib:lib
+--path tests:.
+
+# Reporter format (documentation, progress, tapy, junit)
+--reporter documentation
+
+# Color output (auto, never, always)
+--color auto
+
+# Enable/disable parallel execution
+--parallel no
+
+# Failure handling (continue, prompt)
+--failure-prompt
+
+# Quick mode (skip examples with :slow tag)
+--quick no
+
+# Worker count for parallel execution
+--jobs 1
+
+# Keep temporary files on failure
+--keep-temp-on-failure
+
+# Coverage settings (if using coverage)
+--coverage
+--coverage-reporter html
+--coverage-dir coverage
